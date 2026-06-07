@@ -1,0 +1,296 @@
+# AI Noon Listing Generator & Direct Upload App (Android + Web)
+
+## Project Goal
+
+Build an AI-powered application for Android and Web that helps Noon sellers create professional product listings in English and Arabic and upload them directly to their Noon store using the Noon Seller API.
+
+The app should be simple, fast, and designed for small and medium-sized Noon sellers who want to save time creating listings.
+
+---
+
+## Platform
+
+### Phase 1
+
+* Android App
+* Web Application
+
+### Phase 2
+
+* iOS App
+
+---
+
+## Main Features
+
+### User Registration & Login
+
+* Email Login
+* Google Login
+* Password Reset
+* User Profile
+
+---
+
+### Connect Noon Store
+
+Users can connect their Noon seller account by entering their Noon API credentials.
+
+Features:
+
+* Connect Noon Seller Account
+* Save API Credentials Securely
+* Verify Connection
+* Connection Status Indicator
+
+---
+
+### Product Creation Form
+
+Fields:
+
+* Product Name
+* Brand Name
+* Category
+* Price
+* Quantity
+* SKU
+* Product Features
+* Product Specifications
+* Product Images
+* Product Condition
+
+Button:
+
+* Generate AI Listing
+
+---
+
+### AI Listing Generator
+
+Using OpenAI or Claude AI.
+
+Generate:
+
+#### English
+
+* Product Title
+* Product Description
+* Bullet Points
+* SEO Keywords
+
+#### Arabic
+
+* Product Title
+* Product Description
+* Bullet Points
+* SEO Keywords
+
+---
+
+### Listing Preview Screen
+
+Display:
+
+* Product Images
+* English Listing
+* Arabic Listing
+* Keywords
+* SEO Score
+
+Actions:
+
+* Edit Listing
+* Regenerate Listing
+* Save Draft
+* Upload To Noon
+
+---
+
+### Direct Noon Upload
+
+When user clicks Upload:
+
+1. Validate Product Data
+2. Send Data To Noon Seller API
+3. Receive Product ID
+4. Save Product Record
+5. Show Upload Success
+
+Status:
+
+* Pending
+* Submitted
+* Live
+* Rejected
+
+---
+
+### Dashboard
+
+Show:
+
+* Connected Store
+* Total Products Uploaded
+* Draft Products
+* Live Products
+* Pending Products
+
+Quick Actions:
+
+* Add Product
+* Upload History
+* Settings
+
+---
+
+### Upload History
+
+Display:
+
+* Product Name
+* Upload Date
+* Noon Product ID
+* Upload Status
+
+Actions:
+
+* View Product
+* Duplicate Product
+* Re-upload Product
+
+---
+
+## Admin Panel
+
+Admin can:
+
+* View Users
+* Manage Subscriptions
+* View Upload Statistics
+* View Revenue Reports
+* Send Notifications
+
+---
+
+## Subscription Plans
+
+### Free
+
+* 3 AI Generations Per Day
+* 3 Uploads Per Day
+
+### Starter ($4.99/month)
+
+* 20 Uploads Daily
+* Faster AI Generation
+
+### Pro ($9.99/month)
+
+* Unlimited Uploads
+* Bulk Upload
+* Priority Processing
+
+---
+
+## Technology Stack
+
+### Frontend
+
+* Flutter
+
+Reason:
+
+* Single codebase
+* Android App
+* Web App
+* Faster development
+* Lower maintenance cost
+
+### Backend
+
+* Node.js
+* Express.js
+
+### Database
+
+* Firebase Firestore
+
+### Authentication
+
+* Firebase Authentication
+
+### Storage
+
+* Firebase Storage
+
+### AI
+
+* OpenAI GPT-4o
+  or
+* Claude API
+
+### Payments
+
+* Stripe
+
+### Marketplace Integration
+
+* Noon Seller API
+
+---
+
+## Future Features
+
+* Amazon Integration
+* Shopify Integration
+* eBay Integration
+* Bulk CSV Upload
+* Image Background Removal
+* AI Product Image Enhancement
+* Keyword Research Tool
+* Competitor Analysis
+* Product Performance Analytics
+
+---
+
+## Design Style
+
+Modern SaaS Design
+
+Inspired By:
+
+* Shopify
+* Canva
+* Notion
+* Alibaba Seller Center
+
+Color Theme:
+
+* White
+* Dark Blue
+* Orange Accent
+
+Responsive for:
+
+* Android Phones
+* Tablets
+* Desktop Browsers
+
+---
+
+## End Goal
+
+A complete SaaS platform where Noon sellers can:
+
+✅ Create product listings with AI
+
+✅ Generate English & Arabic content
+
+✅ Upload directly to Noon
+
+✅ Manage products from one dashboard
+
+✅ Save hours of manual work
+
+✅ Grow their Noon business faster

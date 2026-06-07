@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Noon Listing Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile operations
+  - name: noon-stores
+    description: Noon seller account connection
+  - name: products
+    description: Product listing management
+  - name: listings
+    description: AI listing generation
+  - name: dashboard
+    description: Dashboard statistics
+  - name: admin
+    description: Admin operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,322 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /noon-stores:
+    get:
+      operationId: getNoonStore
+      tags: [noon-stores]
+      summary: Get connected Noon store
+      responses:
+        "200":
+          description: Noon store connection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoonStore"
+        "404":
+          description: No store connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: connectNoonStore
+      tags: [noon-stores]
+      summary: Connect a Noon seller account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoonStoreInput"
+      responses:
+        "201":
+          description: Store connected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoonStore"
+    delete:
+      operationId: disconnectNoonStore
+      tags: [noon-stores]
+      summary: Disconnect Noon store
+      responses:
+        "204":
+          description: Disconnected
+
+  /noon-stores/verify:
+    post:
+      operationId: verifyNoonStore
+      tags: [noon-stores]
+      summary: Verify Noon API credentials
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyResult"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, pending, submitted, live, rejected]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Product list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductList"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /products/{id}/upload:
+    post:
+      operationId: uploadToNoon
+      tags: [products]
+      summary: Upload product to Noon
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Upload result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResult"
+
+  /products/{id}/duplicate:
+    post:
+      operationId: duplicateProduct
+      tags: [products]
+      summary: Duplicate a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Duplicated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /listings/generate:
+    post:
+      operationId: generateListing
+      tags: [listings]
+      summary: Generate AI listing for a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateListingInput"
+      responses:
+        "200":
+          description: Generated listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedListing"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-uploads:
+    get:
+      operationId: getRecentUploads
+      tags: [dashboard]
+      summary: Get recent upload activity
+      responses:
+        "200":
+          description: Recent uploads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: User list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin platform stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +360,394 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [user, admin]
+        subscriptionPlan:
+          type: string
+          enum: [free, starter, pro]
+        dailyGenerationsUsed:
+          type: integer
+        dailyUploadsUsed:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - clerkId
+        - email
+        - role
+        - subscriptionPlan
+        - dailyGenerationsUsed
+        - dailyUploadsUsed
+        - createdAt
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+
+    NoonStore:
+      type: object
+      properties:
+        id:
+          type: integer
+        storeName:
+          type: ["string", "null"]
+        apiKey:
+          type: string
+        isVerified:
+          type: boolean
+        connectedAt:
+          type: string
+      required:
+        - id
+        - apiKey
+        - isVerified
+        - connectedAt
+
+    NoonStoreInput:
+      type: object
+      properties:
+        apiKey:
+          type: string
+        storeName:
+          type: string
+      required:
+        - apiKey
+
+    VerifyResult:
+      type: object
+      properties:
+        verified:
+          type: boolean
+        message:
+          type: string
+      required:
+        - verified
+        - message
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        brandName:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        price:
+          type: ["number", "null"]
+        quantity:
+          type: ["integer", "null"]
+        sku:
+          type: ["string", "null"]
+        condition:
+          type: string
+          enum: [new, used, refurbished]
+        features:
+          type: ["string", "null"]
+        specifications:
+          type: ["string", "null"]
+        imageUrls:
+          type: array
+          items:
+            type: string
+        titleEn:
+          type: ["string", "null"]
+        descriptionEn:
+          type: ["string", "null"]
+        bulletPointsEn:
+          type: ["string", "null"]
+        keywordsEn:
+          type: ["string", "null"]
+        titleAr:
+          type: ["string", "null"]
+        descriptionAr:
+          type: ["string", "null"]
+        bulletPointsAr:
+          type: ["string", "null"]
+        keywordsAr:
+          type: ["string", "null"]
+        seoScore:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [draft, pending, submitted, live, rejected]
+        noonProductId:
+          type: ["string", "null"]
+        uploadedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - condition
+        - imageUrls
+        - status
+        - createdAt
+        - updatedAt
+
+    ProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+        brandName:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        sku:
+          type: string
+        condition:
+          type: string
+          enum: [new, used, refurbished]
+        features:
+          type: string
+        specifications:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - condition
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        brandName:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        sku:
+          type: string
+        condition:
+          type: string
+          enum: [new, used, refurbished]
+        features:
+          type: string
+        specifications:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+        titleEn:
+          type: string
+        descriptionEn:
+          type: string
+        bulletPointsEn:
+          type: string
+        keywordsEn:
+          type: string
+        titleAr:
+          type: string
+        descriptionAr:
+          type: string
+        bulletPointsAr:
+          type: string
+        keywordsAr:
+          type: string
+        seoScore:
+          type: integer
+        status:
+          type: string
+          enum: [draft, pending, submitted, live, rejected]
+
+    ProductList:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - products
+        - total
+        - page
+        - limit
+
+    GenerateListingInput:
+      type: object
+      properties:
+        productId:
+          type: integer
+        name:
+          type: string
+        brandName:
+          type: string
+        category:
+          type: string
+        features:
+          type: string
+        specifications:
+          type: string
+        condition:
+          type: string
+      required:
+        - name
+
+    GeneratedListing:
+      type: object
+      properties:
+        titleEn:
+          type: string
+        descriptionEn:
+          type: string
+        bulletPointsEn:
+          type: string
+        keywordsEn:
+          type: string
+        titleAr:
+          type: string
+        descriptionAr:
+          type: string
+        bulletPointsAr:
+          type: string
+        keywordsAr:
+          type: string
+        seoScore:
+          type: integer
+      required:
+        - titleEn
+        - descriptionEn
+        - bulletPointsEn
+        - keywordsEn
+        - titleAr
+        - descriptionAr
+        - bulletPointsAr
+        - keywordsAr
+        - seoScore
+
+    UploadResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        noonProductId:
+          type: ["string", "null"]
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    DashboardStats:
+      type: object
+      properties:
+        totalProducts:
+          type: integer
+        draftProducts:
+          type: integer
+        liveProducts:
+          type: integer
+        pendingProducts:
+          type: integer
+        rejectedProducts:
+          type: integer
+        dailyGenerationsUsed:
+          type: integer
+        dailyGenerationsLimit:
+          type: integer
+        dailyUploadsUsed:
+          type: integer
+        dailyUploadsLimit:
+          type: integer
+        subscriptionPlan:
+          type: string
+        storeConnected:
+          type: boolean
+      required:
+        - totalProducts
+        - draftProducts
+        - liveProducts
+        - pendingProducts
+        - rejectedProducts
+        - dailyGenerationsUsed
+        - dailyGenerationsLimit
+        - dailyUploadsUsed
+        - dailyUploadsLimit
+        - subscriptionPlan
+        - storeConnected
+
+    AdminUserList:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+      required:
+        - users
+        - total
+
+    AdminStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        freeUsers:
+          type: integer
+        starterUsers:
+          type: integer
+        proUsers:
+          type: integer
+        totalProducts:
+          type: integer
+        totalUploads:
+          type: integer
+        liveProducts:
+          type: integer
+      required:
+        - totalUsers
+        - freeUsers
+        - starterUsers
+        - proUsers
+        - totalProducts
+        - totalUploads
+        - liveProducts

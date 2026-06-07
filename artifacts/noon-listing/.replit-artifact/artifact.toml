@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Noon Listing Generator"
+version = "1.0.0"
+id = "artifacts/noon-listing"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18577
+
+[services.development]
+run = "pnpm --filter @workspace/noon-listing run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/noon-listing", "run", "build" ]
+publicDir = "artifacts/noon-listing/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18577"
+BASE_PATH = "/"
