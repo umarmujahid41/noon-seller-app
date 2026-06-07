@@ -1,19 +1,19 @@
-import { useGetAdminStats, useListAdminUsers } from "@workspace/api-client-react";
+import { useGetAdminStats, useListAdminUsers, getGetAdminStatsQueryKey, getListAdminUsersQueryKey, useGetMe } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Users, Package, UploadCloud, Activity } from "lucide-react";
 import { format } from "date-fns";
-import { useGetMe } from "@workspace/api-client-react";
 
 export default function AdminPage() {
   const { data: me } = useGetMe();
+  const isAdmin = me?.role === 'admin';
   const { data: stats, isLoading: statsLoading } = useGetAdminStats({
-    query: { enabled: me?.role === 'admin' }
+    query: { queryKey: getGetAdminStatsQueryKey(), enabled: isAdmin }
   });
   const { data: usersData, isLoading: usersLoading } = useListAdminUsers(undefined, {
-    query: { enabled: me?.role === 'admin' }
+    query: { queryKey: getListAdminUsersQueryKey(), enabled: isAdmin }
   });
 
   if (me && me.role !== 'admin') {

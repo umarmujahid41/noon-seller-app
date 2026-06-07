@@ -153,14 +153,14 @@ function Router() {
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       
-      <Route path="/dashboard" render={() => <ProtectedRoute component={DashboardPage} />} />
-      <Route path="/products" render={() => <ProtectedRoute component={ProductsPage} />} />
-      <Route path="/products/new" render={() => <ProtectedRoute component={NewProductPage} />} />
-      <Route path="/products/:id" render={() => <ProtectedRoute component={PreviewProductPage} />} />
-      <Route path="/products/:id/edit" render={() => <ProtectedRoute component={EditProductPage} />} />
-      <Route path="/history" render={() => <ProtectedRoute component={HistoryPage} />} />
-      <Route path="/settings" render={() => <ProtectedRoute component={SettingsPage} />} />
-      <Route path="/admin" render={() => <ProtectedRoute component={AdminPage} />} />
+      <Route path="/dashboard" component={() => <ProtectedRoute component={DashboardPage} />} />
+      <Route path="/products/new" component={() => <ProtectedRoute component={NewProductPage} />} />
+      <Route path="/products/:id/edit" component={() => <ProtectedRoute component={EditProductPage} />} />
+      <Route path="/products/:id" component={() => <ProtectedRoute component={PreviewProductPage} />} />
+      <Route path="/products" component={() => <ProtectedRoute component={ProductsPage} />} />
+      <Route path="/history" component={() => <ProtectedRoute component={HistoryPage} />} />
+      <Route path="/settings" component={() => <ProtectedRoute component={SettingsPage} />} />
+      <Route path="/admin" component={() => <ProtectedRoute component={AdminPage} />} />
 
       <Route component={NotFound} />
     </Switch>

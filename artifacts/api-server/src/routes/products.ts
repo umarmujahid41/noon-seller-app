@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAuth, getAuth } from "@clerk/express";
-import { db, productsTable } from "@workspace/db";
+import { db, productsTable, usersTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import {
   CreateProductBody,
@@ -32,7 +32,7 @@ router.get("/", requireAuth(), async (req, res) => {
     orderBy: (p, { desc }) => [desc(p.updatedAt)],
   });
 
-  const filtered = statusFilter ? all.filter(p => p.status === statusFilter) : all;
+  const filtered = statusFilter ? all.filter((p) => p.status === statusFilter) : all;
   const total = filtered.length;
   const paginated = filtered.slice((page - 1) * limit, page * limit);
 
@@ -75,21 +75,14 @@ router.get("/:id", requireAuth(), async (req, res) => {
   const email = (sessionClaims?.email as string) ?? "";
   const user = await getOrCreateUser(userId!, email);
 
-  const params = GetProductParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  const idNum = Number(req.params.id);
+  if (isNaN(idNum)) { res.status(400).json({ error: "Invalid id" }); return; }
 
   const product = await db.query.productsTable.findFirst({
-    where: and(eq(productsTable.id, params.data.id), eq(productsTable.userId, user.id)),
+    where: and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)),
   });
 
-  if (!product) {
-    res.status(404).json({ error: "Product not found" });
-    return;
-  }
-
+  if (!product) { res.status(404).json({ error: "Product not found" }); return; }
   res.json(formatProduct(product));
 });
 
@@ -98,25 +91,16 @@ router.patch("/:id", requireAuth(), async (req, res) => {
   const email = (sessionClaims?.email as string) ?? "";
   const user = await getOrCreateUser(userId!, email);
 
-  const idParsed = UpdateProductParams.safeParse({ id: Number(req.params.id) });
-  if (!idParsed.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  const idNum = Number(req.params.id);
+  if (isNaN(idNum)) { res.status(400).json({ error: "Invalid id" }); return; }
 
   const bodyParsed = UpdateProductBody.safeParse(req.body);
-  if (!bodyParsed.success) {
-    res.status(400).json({ error: "Invalid request body" });
-    return;
-  }
+  if (!bodyParsed.success) { res.status(400).json({ error: "Invalid request body" }); return; }
 
   const existing = await db.query.productsTable.findFirst({
-    where: and(eq(productsTable.id, idParsed.data.id), eq(productsTable.userId, user.id)),
+    where: and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)),
   });
-  if (!existing) {
-    res.status(404).json({ error: "Product not found" });
-    return;
-  }
+  if (!existing) { res.status(404).json({ error: "Product not found" }); return; }
 
   const updates: Record<string, unknown> = {};
   const body = bodyParsed.data;
@@ -144,7 +128,7 @@ router.patch("/:id", requireAuth(), async (req, res) => {
   const [updated] = await db
     .update(productsTable)
     .set(updates)
-    .where(and(eq(productsTable.id, idParsed.data.id), eq(productsTable.userId, user.id)))
+    .where(and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)))
     .returning();
 
   res.json(formatProduct(updated!));
@@ -155,21 +139,15 @@ router.delete("/:id", requireAuth(), async (req, res) => {
   const email = (sessionClaims?.email as string) ?? "";
   const user = await getOrCreateUser(userId!, email);
 
-  const params = DeleteProductParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  const idNum = Number(req.params.id);
+  if (isNaN(idNum)) { res.status(400).json({ error: "Invalid id" }); return; }
 
   const existing = await db.query.productsTable.findFirst({
-    where: and(eq(productsTable.id, params.data.id), eq(productsTable.userId, user.id)),
+    where: and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)),
   });
-  if (!existing) {
-    res.status(404).json({ error: "Product not found" });
-    return;
-  }
+  if (!existing) { res.status(404).json({ error: "Product not found" }); return; }
 
-  await db.delete(productsTable).where(and(eq(productsTable.id, params.data.id), eq(productsTable.userId, user.id)));
+  await db.delete(productsTable).where(and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)));
   res.status(204).send();
 });
 
@@ -178,46 +156,37 @@ router.post("/:id/upload", requireAuth(), async (req, res) => {
   const email = (sessionClaims?.email as string) ?? "";
   const user = await getOrCreateUser(userId!, email);
 
-  const params = UploadToNoonParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  const idNum = Number(req.params.id);
+  if (isNaN(idNum)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-  const limits = PLAN_LIMITS[user.subscriptionPlan];
+  const plan = user.subscriptionPlan as keyof typeof PLAN_LIMITS;
+  const limits = PLAN_LIMITS[plan];
   if (user.dailyUploadsUsed >= limits.uploads) {
     res.status(429).json({ error: "Daily upload limit reached. Please upgrade your plan." });
     return;
   }
 
   const product = await db.query.productsTable.findFirst({
-    where: and(eq(productsTable.id, params.data.id), eq(productsTable.userId, user.id)),
+    where: and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)),
   });
-  if (!product) {
-    res.status(404).json({ error: "Product not found" });
-    return;
-  }
+  if (!product) { res.status(404).json({ error: "Product not found" }); return; }
 
   if (!product.titleEn) {
     res.status(400).json({ error: "Generate a listing before uploading" });
     return;
   }
 
-  // Simulate Noon API upload — in production this would call the real Noon Seller API
   const noonProductId = `NOON-${Date.now()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
-
-  const { db: dbModule, usersTable: ut } = await import("@workspace/db");
-  const { eq: eqFn } = await import("drizzle-orm");
 
   await db
     .update(productsTable)
     .set({ status: "submitted", noonProductId, uploadedAt: new Date() })
     .where(eq(productsTable.id, product.id));
 
-  await dbModule
-    .update(ut)
+  await db
+    .update(usersTable)
     .set({ dailyUploadsUsed: user.dailyUploadsUsed + 1 })
-    .where(eqFn(ut.id, user.id));
+    .where(eq(usersTable.id, user.id));
 
   res.json({ success: true, noonProductId, message: "Product submitted to Noon successfully" });
 });
@@ -227,19 +196,13 @@ router.post("/:id/duplicate", requireAuth(), async (req, res) => {
   const email = (sessionClaims?.email as string) ?? "";
   const user = await getOrCreateUser(userId!, email);
 
-  const params = DuplicateProductParams.safeParse({ id: Number(req.params.id) });
-  if (!params.success) {
-    res.status(400).json({ error: "Invalid id" });
-    return;
-  }
+  const idNum = Number(req.params.id);
+  if (isNaN(idNum)) { res.status(400).json({ error: "Invalid id" }); return; }
 
   const product = await db.query.productsTable.findFirst({
-    where: and(eq(productsTable.id, params.data.id), eq(productsTable.userId, user.id)),
+    where: and(eq(productsTable.id, idNum), eq(productsTable.userId, user.id)),
   });
-  if (!product) {
-    res.status(404).json({ error: "Product not found" });
-    return;
-  }
+  if (!product) { res.status(404).json({ error: "Product not found" }); return; }
 
   const [duped] = await db
     .insert(productsTable)

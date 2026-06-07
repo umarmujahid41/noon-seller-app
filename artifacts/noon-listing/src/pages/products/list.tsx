@@ -51,7 +51,7 @@ export default function ProductsPage() {
 
   const handleDelete = (id: number) => {
     if (confirm("Are you sure you want to delete this listing?")) {
-      deleteProduct.mutate(id, {
+      deleteProduct.mutate({ id }, {
         onSuccess: () => {
           toast({
             title: "Product deleted",

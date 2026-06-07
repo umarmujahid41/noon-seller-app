@@ -45,7 +45,7 @@ export default function PreviewProductPage() {
       description: "Pushing listing to your connected store.",
     });
 
-    uploadToNoon.mutate(id, {
+    uploadToNoon.mutate({ id }, {
       onSuccess: (res) => {
         toast({
           title: "Upload Successful!",
