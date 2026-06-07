@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useUser, useClerk } from "@clerk/react";
+import { useGetMe } from "@workspace/api-client-react";
 import { 
   LayoutDashboard, 
   Package, 
@@ -18,9 +19,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const { user } = useUser();
   const { signOut } = useClerk();
+  const { data: me } = useGetMe();
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-  const isAdmin = user?.publicMetadata?.role === "admin" || true; // Fallback to check if we need admin, ideally from useGetMe
+  const isAdmin = me?.role === "admin";
 
   const navItems = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
