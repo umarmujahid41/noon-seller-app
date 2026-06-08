@@ -20,6 +20,7 @@ import EditProductPage from "@/pages/products/edit";
 import HistoryPage from "@/pages/history";
 import SettingsPage from "@/pages/settings";
 import AdminPage from "@/pages/admin";
+import ImportPage from "@/pages/import";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -158,6 +159,7 @@ function Router() {
       <Route path="/products/:id/edit" component={() => <ProtectedRoute component={EditProductPage} />} />
       <Route path="/products/:id" component={() => <ProtectedRoute component={PreviewProductPage} />} />
       <Route path="/products" component={() => <ProtectedRoute component={ProductsPage} />} />
+      <Route path="/import" component={() => <ProtectedRoute component={ImportPage} />} />
       <Route path="/history" component={() => <ProtectedRoute component={HistoryPage} />} />
       <Route path="/settings" component={() => <ProtectedRoute component={SettingsPage} />} />
       <Route path="/admin" component={() => <ProtectedRoute component={AdminPage} />} />

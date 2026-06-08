@@ -10,7 +10,8 @@ import {
   Settings, 
   ShieldAlert,
   LogOut,
-  Menu
+  Menu,
+  FileUp
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -28,6 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/products", label: "Products", icon: Package },
     { href: "/products/new", label: "Create Listing", icon: PlusSquare },
+    { href: "/import", label: "Bulk Import", icon: FileUp },
     { href: "/history", label: "History", icon: History },
     { href: "/settings", label: "Settings", icon: Settings },
   ];
