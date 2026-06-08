@@ -10,6 +10,7 @@ import {
   getListProductsQueryKey
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { ObjectUploader } from "@workspace/object-storage-web";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +32,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { Sparkles, ArrowLeft, ImagePlus, X } from "lucide-react";
 import { Link } from "wouter";
 
 const productSchema = z.object({
@@ -53,9 +54,21 @@ export default function NewProductPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [uploadedImagePaths, setUploadedImagePaths] = useState<string[]>([]);
 
   const createProduct = useCreateProduct();
   const generateListing = useGenerateListing();
+
+  const handleImageUploadComplete = (result: { successful?: Array<{ response?: { body?: { objectPath?: string } } }> }) => {
+    const newPaths = (result.successful ?? [])
+      .map(f => f.response?.body?.objectPath)
+      .filter((p): p is string => Boolean(p));
+    setUploadedImagePaths(prev => [...prev, ...newPaths]);
+  };
+
+  const removeImage = (path: string) => {
+    setUploadedImagePaths(prev => prev.filter(p => p !== path));
+  };
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -78,7 +91,7 @@ export default function NewProductPage() {
       
       // 1. Create the product draft first
       const product = await createProduct.mutateAsync({
-        data: values
+        data: { ...values, imageUrls: uploadedImagePaths }
       });
       
       // 2. Generate the AI listing content
@@ -139,6 +152,54 @@ export default function NewProductPage() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-6">
+              <Card className="shadow-sm">
+                <CardHeader>
+                  <CardTitle>Product Images</CardTitle>
+                  <CardDescription>Upload product photos to attach to this listing.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ObjectUploader
+                    maxNumberOfFiles={5}
+                    maxFileSize={10 * 1024 * 1024}
+                    onGetUploadParameters={async (file) => {
+                      const res = await fetch("/api/storage/uploads/request-url", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type }),
+                      });
+                      const json = await res.json();
+                      return { method: "PUT", url: json.uploadURL, headers: { "Content-Type": file.type } };
+                    }}
+                    onComplete={handleImageUploadComplete}
+                  >
+                    <div className="flex items-center gap-2 border-2 border-dashed border-border hover:border-primary/40 rounded-lg p-4 cursor-pointer transition-colors">
+                      <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">Click to upload images (up to 5, 10 MB each)</span>
+                    </div>
+                  </ObjectUploader>
+                  {uploadedImagePaths.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {uploadedImagePaths.map((path) => (
+                        <div key={path} className="relative group">
+                          <img
+                            src={`/api/storage/objects/${path.replace(/^\/objects\//, "")}`}
+                            alt="product"
+                            className="h-16 w-16 object-cover rounded-md border border-border"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeImage(path)}
+                            className="absolute -top-1.5 -right-1.5 bg-destructive text-destructive-foreground rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
               <Card className="shadow-sm">
                 <CardHeader>
                   <CardTitle>Basic Information</CardTitle>

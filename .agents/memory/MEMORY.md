@@ -1,0 +1,4 @@
+- [Object storage setup](object-storage.md) — bucket provisioned; storage route + client lib wired up; Uppy peer-dep overrides needed in root package.json.
+- [pnpm React overrides](pnpm-react-overrides.md) — use explicit version "19.1.0" not "$react" (root has no direct react dep so $react fails).
+- [Object-storage-web composite](object-storage-composite.md) — lib/object-storage-web tsconfig must have composite/declarationMap/emitDeclarationOnly or leaf artifacts referencing it get TS6306.
+- [Admin route param typing](admin-route-params.md) — Express req.params values are string | string[]; always wrap with String() before parseInt to avoid TS2345.

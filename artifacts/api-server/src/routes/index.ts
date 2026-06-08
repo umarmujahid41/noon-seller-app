@@ -6,6 +6,7 @@ import productsRouter from "./products";
 import listingsRouter from "./listings";
 import dashboardRouter from "./dashboard";
 import adminRouter from "./admin";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use("/products", productsRouter);
 router.use("/listings", listingsRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/admin", adminRouter);
+router.use("/storage", storageRouter);
 
 export default router;

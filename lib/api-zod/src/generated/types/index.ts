@@ -8,6 +8,9 @@
 
 export * from './adminStats';
 export * from './adminUserList';
+export * from './adminUserUpdate';
+export * from './adminUserUpdateRole';
+export * from './adminUserUpdateSubscriptionPlan';
 export * from './dashboardStats';
 export * from './errorResponse';
 export * from './generatedListing';
@@ -28,6 +31,8 @@ export * from './productUpdate';
 export * from './productUpdateCondition';
 export * from './productUpdateStatus';
 export * from './uploadResult';
+export * from './uploadUrlRequest';
+export * from './uploadUrlResponse';
 export * from './user';
 export * from './userRole';
 export * from './userSubscriptionPlan';

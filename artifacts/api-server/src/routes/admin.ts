@@ -2,7 +2,7 @@ import { Router } from "express";
 import { requireAuth, getAuth } from "@clerk/express";
 import { db, usersTable, productsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { ListAdminUsersQueryParams } from "@workspace/api-zod";
+import { ListAdminUsersQueryParams, UpdateAdminUserBody } from "@workspace/api-zod";
 import { getOrCreateUser } from "./users";
 
 const router = Router();
@@ -45,6 +45,52 @@ router.get("/users", requireAuth(), async (req, res) => {
       createdAt: u.createdAt.toISOString(),
     })),
     total,
+  });
+});
+
+router.patch("/users/:id", requireAuth(), async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
+
+  const id = parseInt(String(req.params.id));
+  if (isNaN(id)) {
+    res.status(400).json({ error: "Invalid user id" });
+    return;
+  }
+
+  const parsed = UpdateAdminUserBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid body" });
+    return;
+  }
+
+  const updates: Partial<typeof usersTable.$inferInsert> = {};
+  if (parsed.data.subscriptionPlan !== undefined) {
+    updates.subscriptionPlan = parsed.data.subscriptionPlan;
+  }
+  if (parsed.data.role !== undefined) {
+    updates.role = parsed.data.role;
+  }
+
+  const [updated] = await db.update(usersTable)
+    .set(updates)
+    .where(eq(usersTable.id, id))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  res.json({
+    id: updated.id,
+    clerkId: updated.clerkId,
+    email: updated.email,
+    name: updated.name,
+    role: updated.role,
+    subscriptionPlan: updated.subscriptionPlan,
+    dailyGenerationsUsed: updated.dailyGenerationsUsed,
+    dailyUploadsUsed: updated.dailyUploadsUsed,
+    createdAt: updated.createdAt.toISOString(),
   });
 });
 

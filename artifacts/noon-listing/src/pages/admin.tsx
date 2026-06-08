@@ -1,20 +1,57 @@
-import { useGetAdminStats, useListAdminUsers, getGetAdminStatsQueryKey, getListAdminUsersQueryKey, useGetMe } from "@workspace/api-client-react";
+import { useState } from "react";
+import { useGetAdminStats, useListAdminUsers, useUpdateAdminUser, getGetAdminStatsQueryKey, getListAdminUsersQueryKey, useGetMe } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Users, Package, UploadCloud, Activity } from "lucide-react";
 import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPage() {
   const { data: me } = useGetMe();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const isAdmin = me?.role === 'admin';
+
   const { data: stats, isLoading: statsLoading } = useGetAdminStats({
     query: { queryKey: getGetAdminStatsQueryKey(), enabled: isAdmin }
   });
   const { data: usersData, isLoading: usersLoading } = useListAdminUsers(undefined, {
     query: { queryKey: getListAdminUsersQueryKey(), enabled: isAdmin }
   });
+
+  const updateUser = useUpdateAdminUser();
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
+
+  const handlePlanChange = async (userId: number, plan: "free" | "starter" | "pro") => {
+    setUpdatingId(userId);
+    try {
+      await updateUser.mutateAsync({ id: userId, data: { subscriptionPlan: plan } });
+      queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() });
+      toast({ title: "Plan updated", description: `User plan changed to ${plan}.` });
+    } catch {
+      toast({ title: "Failed to update plan", variant: "destructive" });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleRoleChange = async (userId: number, role: "user" | "admin") => {
+    setUpdatingId(userId);
+    try {
+      await updateUser.mutateAsync({ id: userId, data: { role } });
+      queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
+      toast({ title: "Role updated", description: `User role changed to ${role}.` });
+    } catch {
+      toast({ title: "Failed to update role", variant: "destructive" });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   if (me && me.role !== 'admin') {
     return (
@@ -46,7 +83,7 @@ export default function AdminPage() {
             <CardContent>
               <div className="text-3xl font-bold">{stats.totalUsers}</div>
               <p className="text-xs text-muted-foreground mt-1">
-                {stats.proUsers} Pro · {stats.starterUsers} Starter
+                {stats.proUsers} Pro · {stats.starterUsers} Starter · {stats.freeUsers} Free
               </p>
             </CardContent>
           </Card>
@@ -99,16 +136,39 @@ export default function AdminPage() {
               {usersLoading ? (
                 <TableRow><TableCell colSpan={5} className="text-center py-8"><Skeleton className="h-6 w-full max-w-md mx-auto" /></TableCell></TableRow>
               ) : usersData?.users.map(u => (
-                <TableRow key={u.id}>
+                <TableRow key={u.id} className={updatingId === u.id ? "opacity-50 pointer-events-none" : ""}>
                   <TableCell className="font-medium">{u.email}</TableCell>
                   <TableCell>
-                    <Badge variant={u.subscriptionPlan === 'pro' ? 'default' : 'outline'} className="capitalize">
-                      {u.subscriptionPlan}
-                    </Badge>
+                    <Select
+                      value={u.subscriptionPlan}
+                      onValueChange={(val) => handlePlanChange(u.id, val as "free" | "starter" | "pro")}
+                    >
+                      <SelectTrigger className="h-7 w-28 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="free">Free</SelectItem>
+                        <SelectItem value="starter">Starter</SelectItem>
+                        <SelectItem value="pro">Pro</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </TableCell>
-                  <TableCell className="capitalize text-muted-foreground">{u.role}</TableCell>
+                  <TableCell>
+                    <Select
+                      value={u.role}
+                      onValueChange={(val) => handleRoleChange(u.id, val as "user" | "admin")}
+                    >
+                      <SelectTrigger className="h-7 w-24 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="user">User</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
-                    {u.dailyGenerationsUsed} / {u.dailyUploadsUsed}
+                    {u.dailyGenerationsUsed} gen · {u.dailyUploadsUsed} up
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm">
                     {format(new Date(u.createdAt), 'MMM d, yyyy')}

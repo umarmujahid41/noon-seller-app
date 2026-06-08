@@ -252,6 +252,42 @@ export interface AdminUserList {
   total: number;
 }
 
+export interface UploadUrlRequest {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 1 */
+  size: number;
+  /** @minLength 1 */
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
+export type AdminUserUpdateSubscriptionPlan = typeof AdminUserUpdateSubscriptionPlan[keyof typeof AdminUserUpdateSubscriptionPlan];
+
+
+export const AdminUserUpdateSubscriptionPlan = {
+  free: 'free',
+  starter: 'starter',
+  pro: 'pro',
+} as const;
+
+export type AdminUserUpdateRole = typeof AdminUserUpdateRole[keyof typeof AdminUserUpdateRole];
+
+
+export const AdminUserUpdateRole = {
+  user: 'user',
+  admin: 'admin',
+} as const;
+
+export interface AdminUserUpdate {
+  subscriptionPlan?: AdminUserUpdateSubscriptionPlan;
+  role?: AdminUserUpdateRole;
+}
+
 export interface AdminStats {
   totalUsers: number;
   freeUsers: number;

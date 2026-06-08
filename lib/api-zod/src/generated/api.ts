@@ -348,6 +348,26 @@ export const GetRecentUploadsResponse = zod.array(GetRecentUploadsResponseItem)
 
 
 /**
+ * @summary Request a presigned URL for file upload
+ */
+
+
+
+
+
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string().min(1),
+  "size": zod.number().min(1),
+  "contentType": zod.string().min(1)
+})
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string().url(),
+  "objectPath": zod.string()
+})
+
+
+/**
  * @summary List all users (admin)
  */
 export const listAdminUsersQueryPageDefault = 1;
@@ -371,6 +391,31 @@ export const ListAdminUsersResponse = zod.object({
   "createdAt": zod.string()
 })),
   "total": zod.number()
+})
+
+
+/**
+ * @summary Update a user (admin) — change plan or role
+ */
+export const UpdateAdminUserParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateAdminUserBody = zod.object({
+  "subscriptionPlan": zod.enum(['free', 'starter', 'pro']).optional(),
+  "role": zod.enum(['user', 'admin']).optional()
+})
+
+export const UpdateAdminUserResponse = zod.object({
+  "id": zod.number(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullish(),
+  "role": zod.enum(['user', 'admin']),
+  "subscriptionPlan": zod.enum(['free', 'starter', 'pro']),
+  "dailyGenerationsUsed": zod.number(),
+  "dailyUploadsUsed": zod.number(),
+  "createdAt": zod.string()
 })
 
 
